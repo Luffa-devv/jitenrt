@@ -1,0 +1,30 @@
+#!/bin/sh
+set -eu
+
+APPDIR="${APPDIR:-$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)}"
+
+# Every export below must be in cli.APPRUN_VARIABLES or cli.APPRUN_PATH_LISTS,
+# so `start` can strip it before launching the service (test_packaging checks).
+
+export PATH="$APPDIR/usr/bin:$PATH"
+export PYTHONHOME="$APPDIR/usr"
+export PYTHONNOUSERSITE=1
+export PYTHONPATH="$APPDIR/usr/lib/jitenrt/python:$APPDIR/usr/lib/python3/dist-packages"
+export LD_LIBRARY_PATH="$APPDIR/usr/lib:$APPDIR/usr/lib/x86_64-linux-gnu:$APPDIR/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export GI_TYPELIB_PATH="$APPDIR/usr/lib/x86_64-linux-gnu/girepository-1.0"
+export GSETTINGS_SCHEMA_DIR="$APPDIR/usr/share/glib-2.0/schemas"
+export XDG_DATA_DIRS="$APPDIR/usr/share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
+export GST_PLUGIN_PATH="$APPDIR/usr/lib/x86_64-linux-gnu/gstreamer-1.0"
+export GST_PLUGIN_SYSTEM_PATH_1_0="$APPDIR/usr/lib/x86_64-linux-gnu/gstreamer-1.0"
+export GST_PLUGIN_SCANNER="$APPDIR/usr/lib/x86_64-linux-gnu/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner"
+export GST_REGISTRY="$HOME/.cache/jitenrt/gstreamer-registry.bin"
+export SPA_PLUGIN_DIR="$APPDIR/usr/lib/x86_64-linux-gnu/spa-0.2"
+export PIPEWIRE_MODULE_DIR="$APPDIR/usr/lib/x86_64-linux-gnu/pipewire-0.3"
+export PIPEWIRE_CONFIG_DIR="$APPDIR/usr/share/pipewire"
+export TESSDATA_PREFIX="$APPDIR/usr/share/tesseract-ocr/5/tessdata"
+export FONTCONFIG_PATH="$APPDIR/etc/fonts"
+export JITENRT_RESOURCE_ROOT="$APPDIR/usr/share/jitenrt"
+
+mkdir -p "$HOME/.cache/jitenrt"
+
+exec "$APPDIR/usr/bin/python3" -m jitenrt.cli "$@"

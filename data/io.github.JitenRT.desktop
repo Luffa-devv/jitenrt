@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=JitenRT
+Comment=Real-time Japanese and Chinese screen OCR and popup dictionary
+Exec=JitenRT start
+Icon=io.github.JitenRT
+Terminal=false
+Categories=Education;Languages;
+Keywords=Japanese;Chinese;OCR;Yomitan;Dictionary;Wayland;X11;
+StartupNotify=false
+StartupWMClass=io.github.JitenRT

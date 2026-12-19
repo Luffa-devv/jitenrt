@@ -1,0 +1,93 @@
+window {
+  background: @window_bg_color;
+}
+
+window.scan-overlay-window,
+.scan-overlay-root,
+.scan-overlay-canvas {
+  background: transparent;
+  box-shadow: none;
+}
+
+.dictionary-popup {
+  color: #1f2937;
+  background: rgba(250, 250, 252, 0.985);
+  border: 1px solid rgba(31, 41, 55, 0.24);
+  border-left-width: 3px;
+  border-left-color: #4f46e5;
+  border-radius: 8px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.38);
+}
+
+.dictionary-popup-text {
+  color: #1f2937;
+  font-size: 1em;
+}
+
+.dictionary-popup button.anki-add {
+  min-height: 0;
+  min-width: 0;
+  padding: 1px 9px;
+  font-size: 0.85em;
+  font-weight: bold;
+  color: #4f46e5;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.dictionary-popup button.anki-add:hover {
+  background: #e0e7ff;
+}
+
+.dictionary-popup button.anki-add:disabled {
+  color: #9ca3af;
+  background: #f3f4f6;
+  border-color: #e5e7eb;
+}
+
+.dictionary-popup button.anki-add.done,
+.dictionary-popup button.anki-add.done:disabled {
+  color: #047857;
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.dictionary-popup button.anki-add.failed {
+  color: #b91c1c;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.dictionary-popup scrollbar {
+  background: #f3f4f6;
+  border-left: 1px solid #e5e7eb;
+  min-width: 12px;
+}
+
+.dictionary-popup scrollbar slider {
+  background: #9ca3af;
+  border-radius: 999px;
+  min-width: 7px;
+  min-height: 32px;
+  margin: 2px;
+}
+
+.dictionary-popup scrollbar slider:hover {
+  background: #6b7280;
+}
+
+.scan-hint {
+  color: white;
+  background: rgba(10, 12, 16, 0.82);
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+
+.scan-spinner {
+  color: white;
+  background: rgba(10, 12, 16, 0.82);
+  border-radius: 14px;
+  padding: 22px;
+}

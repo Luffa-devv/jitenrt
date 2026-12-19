@@ -1,0 +1,9 @@
+numpy==2.3.5
+Pillow==12.2.0
+onnxruntime==1.28.0
+opencv-python-headless==4.13.0.92
+shapely==2.1.2
+pyclipper==1.4.0
+fugashi==1.5.1
+unidic-lite==1.0.8
+

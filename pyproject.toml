@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jitenrt"
+dynamic = ["version"]
+description = "Offline Japanese and Chinese screen OCR with hoverable Yomitan dictionaries for Wayland and X11"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "AGPL-3.0-or-later"}
+authors = [{name = "JitenRT contributors"}]
+dependencies = [
+  "Pillow>=10",
+  "numpy>=1.26",
+]
+
+[project.scripts]
+jitenrt = "jitenrt.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.dynamic]
+version = {attr = "jitenrt.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

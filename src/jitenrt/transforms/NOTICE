@@ -1,0 +1,54 @@
+Japanese inflection rules ported from Yomitan
+=============================================
+
+japanese.py in this directory is a mechanical port of the Japanese language
+transform descriptors from the Yomitan project:
+
+    Upstream:  https://github.com/yomidevs/yomitan
+    File:      ext/js/language/ja/japanese-transforms.js
+    Copyright: (C) 2024-2026  Yomitan Authors
+    Licence:   GNU General Public License, version 3 or later
+               (GPL-3.0-or-later)
+
+The port was produced by tools/port_yomitan_transforms.py, which evaluates the
+upstream source with the two helper functions stubbed out and serialises the
+resulting rule table. The rule data - inflected suffixes, deinflected suffixes,
+and their condition sets - is upstream's work. The surrounding Python
+scaffolding, the leaf expansion of the condition hierarchy, and the deinflection
+engine in ../deinflect.py are not.
+
+The conformance corpus at ../../../tests/data/yomitan_japanese_transforms.json
+is extracted from the same project's test suite and carries the same terms:
+
+    File:      test/language/japanese-transforms.test.js
+    Copyright: (C) 2023-2026  Yomitan Authors
+               (C) 2020-2022  Yomichan Authors
+    Licence:   GPL-3.0-or-later
+
+It is data only - 1314 expected (surface, dictionary form, class, reason chain)
+rows - and is used to prove the port is faithful, not shipped to users.
+
+Licence position
+----------------
+
+JitenRT as a whole is licensed under the GNU Affero General Public License,
+version 3 or later (AGPL-3.0-or-later).
+
+GPL-3.0 section 13 expressly permits combining a GPL-3.0 work with a work
+licensed under the AGPL-3.0, and states that the AGPL's section 13 requirements
+apply to the combination. The combined work is therefore distributed under
+AGPL-3.0-or-later, while the ported rule data remains subject to its own
+GPL-3.0-or-later grant and retains the copyright notice above.
+
+This applies to every distributed build, including the AppImage, which
+redistributes this file.
+
+Regenerating
+------------
+
+    curl -sfLO https://raw.githubusercontent.com/yomidevs/yomitan/master/\
+ext/js/language/ja/japanese-transforms.js
+
+See tools/port_yomitan_transforms.py for the extraction procedure. Regenerating
+against a newer upstream revision replaces japanese.py wholesale; do not hand-
+edit it, or the next regeneration will silently discard the edits.

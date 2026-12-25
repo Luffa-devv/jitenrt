@@ -191,11 +191,30 @@ def main() -> int:
 
         # As installed: no service yet, so `start` launches one detached,
         # logging to service.log, and returns once live mode reports.
+        Config().set("capture.restore_token", "old choice")
         detached = cli("start")
         results["detached_code"], results["detached_out"] = detached.returncode, detached.stdout
         results["detached_running"] = service_running()
+
+        # Only this client is told it is a portal session; Xvfb has no portal.
+        change = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "import sys; from jitenrt import cli; "
+                "cli.capture_backend_name = lambda config: 'portal'; "
+                "sys.exit(cli.main(['change-monitor']))",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        results["change_code"] = change.returncode
+        results["change_out"] = change.stdout + change.stderr
+        results["change_running"] = service_running()
         results["detached_stop_code"] = cli("stop", timeout=60).returncode
         results["detached_stopped"] = wait_until(lambda: not service_running(), 10)
+        results["change_token"] = Config().get("capture.restore_token")
         log = service_log_path()
         results["detached_log"] = log.read_text(encoding="utf-8") if log.exists() else ""
     finally:

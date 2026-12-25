@@ -12,7 +12,7 @@ from .config import Config, cache_home
 
 LEVELS: dict[int, str] = {
     0: "off",
-    1: "overlay geometry, pointer mapping, and scan timing",
+    1: "overlay geometry, pointer mapping, scan timing, and font warnings",
 }
 
 MAXIMUM_LOG_BYTES = 2 * 1024 * 1024

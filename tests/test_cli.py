@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import zipfile
 from pathlib import Path
 
@@ -194,6 +195,72 @@ def test_live_region_forwards_its_own_arguments(monkeypatch):
 
     assert main(["live-region", "--delay", "2"]) == 0
     assert forwarded == [["live-region", "--delay", "2"]]
+
+
+@pytest.fixture
+def monitor_choice(tmp_path, monkeypatch):
+    """Installed on a portal session, with a monitor already picked."""
+
+    _install_marker(tmp_path, monkeypatch)
+    monkeypatch.setattr("jitenrt.cli._display_usable", lambda report: True)
+    monkeypatch.setattr("jitenrt.cli.capture_backend_name", lambda _config: "portal")
+    Config().set("capture.restore_token", "old choice")
+    Config().set("live.trigger_key", "Control_R")
+
+
+def test_change_monitor_without_a_service_waits_for_the_next_start(
+    monitor_choice, monkeypatch, capsys
+):
+    monkeypatch.setattr("jitenrt.cli.service_running", lambda: False)
+    monkeypatch.setattr("jitenrt.cli._launch_service", lambda: pytest.fail("launched"))
+
+    assert main(["change-monitor"]) == 0
+    assert "next start" in capsys.readouterr().out
+    assert Config().get("capture.restore_token") == ""
+    assert Config().get("live.trigger_key") == "Control_R"
+
+
+def test_change_monitor_clears_the_choice_between_stop_and_start(monitor_choice, monkeypatch):
+    running = [True]
+    seen = []
+
+    def record(command):
+        seen.append((command, Config().get("capture.restore_token")))
+        running[0] = command == "start"
+        return 0
+
+    def run(command, **_options):
+        return subprocess.CompletedProcess(command, record(command[-1]))
+
+    monkeypatch.setattr("jitenrt.cli.service_running", lambda: running[0])
+    monkeypatch.setattr("jitenrt.cli._launch_service", lambda: True)
+    monkeypatch.setattr("jitenrt.cli.subprocess.run", run)
+    monkeypatch.setattr("jitenrt.cli._forward", lambda arguments: record(arguments[0]))
+
+    assert main(["change-monitor"]) == 0
+    assert seen == [("stop", "old choice"), ("start", "")]
+
+
+def test_change_monitor_keeps_the_choice_when_the_service_does_not_stop(
+    monitor_choice, monkeypatch, capsys
+):
+    monkeypatch.setattr("jitenrt.cli.service_running", lambda: True)
+    monkeypatch.setattr(
+        "jitenrt.cli.subprocess.run",
+        lambda command, **_options: subprocess.CompletedProcess(command, 1),
+    )
+
+    assert main(["change-monitor"]) == 1
+    assert "did not stop" in capsys.readouterr().err
+    assert Config().get("capture.restore_token") == "old choice"
+
+
+def test_change_monitor_has_nothing_to_choose_on_x11(monitor_choice, monkeypatch, capsys):
+    monkeypatch.setattr("jitenrt.cli.capture_backend_name", lambda _config: "x11")
+    monkeypatch.setattr("jitenrt.cli._forward", lambda _arguments: pytest.fail("forwarded"))
+
+    assert main(["change-monitor"]) == 0
+    assert "pointer" in capsys.readouterr().out
 
 
 def test_one_off_scan_commands_are_gone():

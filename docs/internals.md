@@ -24,6 +24,10 @@ value saved after upgrading is kept.
 
 - `cursor`: `"hidden"` keeps the pointer out of captured frames, so it is
   never painted over a glyph; `"embedded"` draws it in.
+- `restore_token`: the portal's token for the monitor picked in the desktop's
+  dialog; empty asks again. `change-monitor` empties it, stopping a running
+  service first: the service holds its settings in memory and would save the
+  old token again.
 
 ### `ocr`
 
@@ -53,7 +57,8 @@ value saved after upgrading is kept.
 ### `debug`
 
 - `level`: 0 is off. Higher levels record more; recognition and the overlay
-  behave the same at every level.
+  behave the same at every level. At 0, Fontconfig's warnings are hidden (see
+  [Fontconfig warnings](#fontconfig-warnings)).
 - `log_path`: empty means a file under the cache directory.
 
 ### `overlay`
@@ -576,7 +581,8 @@ XWayland; screen capture still goes through the portal. The child marks itself
 non-dumpable first, so its crash leaves no core dump and no crash notice.
 
 `cli.main` runs the check first for the service and for `GTK_COMMANDS`
-(`start`, `stop` and `live-region` import Gtk through `application.py`);
+(`start`, `stop`, `live-region` and `change-monitor` import Gtk through
+`application.py`);
 `diagnostics` and the dictionary picker also run it before their own imports.
 Without `DISPLAY` there is nothing to fall back to: those commands stop with the
 reason instead of importing Gtk. A `GDK_BACKEND` set beforehand is respected
@@ -585,6 +591,21 @@ chose, so the service started by `start` still reports why. A child that hangs
 or exits normally keeps Wayland. The result is kept for the process, and
 `doctor` reports it as "GTK display". `tests/test_display_check.py` checks the
 order: Gtk must first be imported with the fallback already set.
+
+### Fontconfig warnings
+
+The bundled Fontconfig reads the AppImage's own configuration, but also scans
+the host's `/usr/share/fontconfig/conf.avail`, a path compiled into it. Files
+there written for a newer Fontconfig make it print warnings that change nothing
+JitenRT draws, and Fontconfig has no setting to silence them.
+
+All of them are printed while the configuration loads, which happens once per
+process. So at debug level 0, `font_warnings.load_fonts_quietly` loads it before
+Gtk is imported, with stderr pointed at a temporary file, then passes on every
+line except `Fontconfig warning:` ones. Errors still show. Only that call is
+covered, rather than filtering stderr for the whole run, so a crash's last
+output is never lost. If the fonts change while JitenRT runs, GTK may load the
+configuration again and print the warnings then.
 
 ## Tests
 

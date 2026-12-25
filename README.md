@@ -26,8 +26,8 @@ desktop.
 Make the AppImage executable and set it up:
 
 ```bash
-chmod +x JitenRT-1.4.1-x86_64.AppImage
-./JitenRT-1.4.1-x86_64.AppImage install
+chmod +x JitenRT-1.4.2-x86_64.AppImage
+./JitenRT-1.4.2-x86_64.AppImage install
 ```
 
 `install` asks which language to read (Japanese, or simplified Chinese - see
@@ -40,7 +40,7 @@ already set up it says so and changes nothing.
 Then start it:
 
 ```bash
-./JitenRT-1.4.1-x86_64.AppImage start
+./JitenRT-1.4.2-x86_64.AppImage start
 ```
 
 ```
@@ -51,7 +51,10 @@ JitenRT is running. Hold Left Shift over a game to read it.
 `start` returns once JitenRT is ready - the screen connected, the game's X
 displays found and the recognition models loaded - and JitenRT keeps running
 in the background. The first time, your desktop asks which monitor JitenRT may
-capture; choose the one your games run on. That choice is remembered.
+capture; choose the one your games run on. That choice is remembered. If the
+dialog also offers to share a virtual screen, as KDE Plasma's does, don't pick
+that: it is a new, empty screen, not the one you see. To choose again, see
+[Choosing the monitor again](#choosing-the-monitor-again).
 
 If something stops JitenRT from working, `start` says what instead, and exits
 with status 1.
@@ -59,7 +62,7 @@ with status 1.
 Stop it with:
 
 ```bash
-./JitenRT-1.4.1-x86_64.AppImage stop
+./JitenRT-1.4.2-x86_64.AppImage stop
 ```
 
 Run with no command, the AppImage lists every command.
@@ -67,9 +70,9 @@ Run with no command, the AppImage lists every command.
 ## The trigger key
 
 ```bash
-./JitenRT-1.4.1-x86_64.AppImage shortcut
-./JitenRT-1.4.1-x86_64.AppImage shortcut "Right Ctrl"
-./JitenRT-1.4.1-x86_64.AppImage shortcut Control_R
+./JitenRT-1.4.2-x86_64.AppImage shortcut
+./JitenRT-1.4.2-x86_64.AppImage shortcut "Right Ctrl"
+./JitenRT-1.4.2-x86_64.AppImage shortcut Control_R
 ```
 
 The offered keys are Left and Right Shift, Ctrl and Alt. Any other X keysym
@@ -104,7 +107,7 @@ peeks read only one box - a game's dialogue box, say - draw it once while
 JitenRT runs:
 
 ```bash
-./JitenRT-1.4.1-x86_64.AppImage live-region
+./JitenRT-1.4.2-x86_64.AppImage live-region
 ```
 
 ```
@@ -125,11 +128,11 @@ Term dictionaries such as Jitendex and JMdict are supported, as are kanji
 dictionaries.
 
 ```bash
-./JitenRT-1.4.1-x86_64.AppImage dict-import-all
-./JitenRT-1.4.1-x86_64.AppImage dict-import-all --yes ~/Downloads/*.zip
-./JitenRT-1.4.1-x86_64.AppImage dict-import jitendex-yomitan.zip
-./JitenRT-1.4.1-x86_64.AppImage dict-list
-./JitenRT-1.4.1-x86_64.AppImage dict-remove 3
+./JitenRT-1.4.2-x86_64.AppImage dict-import-all
+./JitenRT-1.4.2-x86_64.AppImage dict-import-all --yes ~/Downloads/*.zip
+./JitenRT-1.4.2-x86_64.AppImage dict-import jitendex-yomitan.zip
+./JitenRT-1.4.2-x86_64.AppImage dict-list
+./JitenRT-1.4.2-x86_64.AppImage dict-remove 3
 ```
 
 `dict-import-all` opens the file chooser with multiple selection, checks every
@@ -196,8 +199,8 @@ pointer goes anywhere.
 ### Hover backdrop
 
 ```bash
-./JitenRT-1.4.1-x86_64.AppImage hover-backdrop
-./JitenRT-1.4.1-x86_64.AppImage hover-backdrop binarized
+./JitenRT-1.4.2-x86_64.AppImage hover-backdrop
+./JitenRT-1.4.2-x86_64.AppImage hover-backdrop binarized
 ```
 
 - `binarized` (default) redraws the hovered characters in white on black.
@@ -220,12 +223,12 @@ add-on installed (Tools → Add-ons → Get Add-ons, code `2055492159`), each wo
 in a popup gets a **+** that makes a card of it.
 
 ```bash
-./JitenRT-1.4.1-x86_64.AppImage anki-setup
-./JitenRT-1.4.1-x86_64.AppImage anki-change-deck
-./JitenRT-1.4.1-x86_64.AppImage anki-change-deck "Japanese::Mining"
-./JitenRT-1.4.1-x86_64.AppImage anki-update-cards
-./JitenRT-1.4.1-x86_64.AppImage anki-source "Example Quest"
-./JitenRT-1.4.1-x86_64.AppImage anki-source --clear
+./JitenRT-1.4.2-x86_64.AppImage anki-setup
+./JitenRT-1.4.2-x86_64.AppImage anki-change-deck
+./JitenRT-1.4.2-x86_64.AppImage anki-change-deck "Japanese::Mining"
+./JitenRT-1.4.2-x86_64.AppImage anki-update-cards
+./JitenRT-1.4.2-x86_64.AppImage anki-source "Example Quest"
+./JitenRT-1.4.2-x86_64.AppImage anki-source --clear
 ```
 
 `anki-setup` lists your decks - pick one, or a new deck named `JitenRT` - and
@@ -291,9 +294,9 @@ sentence spelled the corrected way.
 ## Choosing the OCR
 
 ```bash
-./JitenRT-1.4.1-x86_64.AppImage ocr-backend
-./JitenRT-1.4.1-x86_64.AppImage ocr-backend meiki
-./JitenRT-1.4.1-x86_64.AppImage ocr-backend default
+./JitenRT-1.4.2-x86_64.AppImage ocr-backend
+./JitenRT-1.4.2-x86_64.AppImage ocr-backend meiki
+./JitenRT-1.4.2-x86_64.AppImage ocr-backend default
 ```
 
 For Japanese:
@@ -321,9 +324,9 @@ place, moves to `meiki`.
 JitenRT can read simplified Chinese instead of Japanese:
 
 ```bash
-./JitenRT-1.4.1-x86_64.AppImage language
-./JitenRT-1.4.1-x86_64.AppImage language zh
-./JitenRT-1.4.1-x86_64.AppImage language ja
+./JitenRT-1.4.2-x86_64.AppImage language
+./JitenRT-1.4.2-x86_64.AppImage language zh
+./JitenRT-1.4.2-x86_64.AppImage language ja
 ```
 
 `language` alone shows the selected language, its OCR engines - `*` marks the
@@ -345,8 +348,8 @@ Chinese support is new and has not yet been measured on real games.
 
 ## When something goes wrong
 
-- Commands you run - `install`, `start`, `stop`, `live-region` - report in the
-  terminal.
+- Commands you run - `install`, `start`, `stop`, `live-region`,
+  `change-monitor` - report in the terminal.
 - Problems while you play, such as the screen no longer being captured or the
   trigger key no longer heard, appear once as a desktop notification. It never
   takes keyboard focus from the game.
@@ -356,9 +359,23 @@ Chinese support is new and has not yet been measured on real games.
   instead. `doctor` shows this as "GTK display".
 - The running service logs to `~/.local/state/jitenrt/service.log`; the
   previous run's log is kept as `service.log.1`.
-- `debug 1` records more: peek timings in the service log, and overlay
-  geometry and pointer mapping in `~/.cache/jitenrt/debug.log`. `debug 0`
-  turns it off. Both apply from the next start.
+- `debug 1` records more: peek timings and Fontconfig's warnings in the service
+  log, and overlay geometry and pointer mapping in
+  `~/.cache/jitenrt/debug.log`. `debug 0` turns it off. Both apply from the
+  next start.
+
+### Choosing the monitor again
+
+If a peek shows only your wallpaper, or a different monitor from the game's,
+JitenRT is capturing the wrong screen. To choose again:
+
+```bash
+./JitenRT-1.4.2-x86_64.AppImage change-monitor
+```
+
+This restarts JitenRT, and your desktop asks which monitor to capture. Pick the
+one the game is on, not a virtual screen. If JitenRT isn't running, you are
+asked the next time it starts.
 
 ## Files and uninstalling
 
@@ -376,7 +393,7 @@ nothing with other applications:
 `XDG_STATE_HOME` point.)
 
 ```bash
-./JitenRT-1.4.1-x86_64.AppImage uninstall
+./JitenRT-1.4.2-x86_64.AppImage uninstall
 ```
 
 `uninstall` stops a running JitenRT, then removes exactly those four folders

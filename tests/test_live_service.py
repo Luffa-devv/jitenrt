@@ -135,6 +135,15 @@ def test_stop_switches_live_mode_off_and_quits(run):
     assert "live mode off" in _log(run)
 
 
+def test_change_monitor_restarts_the_service_without_the_old_choice(run):
+    assert run["change_code"] == 0, run["change_out"]
+    output = run["change_out"]
+    steps = ("JitenRT stopped.", "will now ask which monitor", "JitenRT is running.")
+    assert [step in output for step in steps] == [True] * 3, output
+    assert run["change_running"]
+    assert run["change_token"] == ""
+
+
 def test_start_without_a_service_launches_one_in_the_background(run):
     assert run["detached_code"] == 0, run["detached_out"] + run["detached_log"]
     assert "JitenRT is running." in run["detached_out"]

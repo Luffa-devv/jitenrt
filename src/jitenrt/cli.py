@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Callable
 
 from . import APP_ID, APP_NAME, APP_SLUG, __version__
-from .capture import capture_backend_name, display_session
+from .capture import CaptureUnavailable, capture_backend_name, display_session
 from .config import Config, config_home, data_home, service_log_path
 from .dictionaries import DictionaryDatabase, ImportProgress, archive_language, inspect_archive
 from .language import (
@@ -31,7 +31,7 @@ from .trigger import DEFAULT_TRIGGER_KEY, TRIGGER_KEYS, key_label, trigger_key_p
 # Starts a bare service; `start` then asks it for live mode like any later call.
 SERVICE_ARGUMENT = "--service"
 # Commands that import Gtk; the forwarded ones do so through application.py.
-FORWARDED_COMMANDS = frozenset({"start", "stop", "live-region"})
+FORWARDED_COMMANDS = frozenset({"start", "stop", "live-region", "change-monitor"})
 GTK_COMMANDS = FORWARDED_COMMANDS | {"install", "doctor", "dict-import-all"}
 
 HOVER_BACKDROP_OPTIONS = {
@@ -1169,6 +1169,45 @@ def _stop() -> int:
     return status
 
 
+def _change_monitor(timeout: float = 10.0) -> int:
+    """Forget the monitor picked in the desktop's dialog; a running service asks again."""
+
+    if not _installed():
+        _print_not_installed()
+        return 1
+    try:
+        backend = capture_backend_name(Config())
+    except CaptureUnavailable as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    if backend == "x11":
+        print(
+            f"Nothing to choose: in an X11 session {APP_NAME} captures the monitor "
+            "the pointer is on."
+        )
+        return 0
+    running = service_running()
+    if running:
+        # Stopped first: the service would save the old choice again.
+        # In a child, because GLib aborts if one process contacts the service twice.
+        status = subprocess.run([sys.executable, "-m", "jitenrt.cli", "stop"], check=False).returncode
+        deadline = time.monotonic() + timeout
+        while status == 0 and service_running():
+            if time.monotonic() >= deadline:
+                status = 1
+            time.sleep(0.1)
+        if status != 0:
+            print(f"{APP_NAME} did not stop, so the monitor was not changed.", file=sys.stderr)
+            return 1
+    Config().set("capture.restore_token", "")
+    if not running:
+        print("Your desktop will ask which monitor to capture at the next start:")
+        print(f"  {command_name()} start")
+        return 0
+    print("Your desktop will now ask which monitor to capture.", flush=True)
+    return _start()
+
+
 def _live_region(arguments: list[str]) -> int:
     if not service_running():
         print(f"{APP_NAME} is not running. Start it first:", file=sys.stderr)
@@ -1217,6 +1256,7 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"start {APP_NAME} in the background; hold the trigger key over a game to read it",
     )
     subparsers.add_parser("stop", help=f"stop {APP_NAME}")
+    subparsers.add_parser("change-monitor", help="choose again which monitor to capture")
     shortcut = subparsers.add_parser("shortcut", help="show or set the trigger key")
     shortcut.add_argument(
         "key",
@@ -1325,8 +1365,12 @@ def build_parser() -> argparse.ArgumentParser:
 def _display_usable(report: bool) -> bool:
     """Pick GTK's backend before anything imports Gtk, which connects at import."""
 
+    from .debugging import configured_level
     from .display_check import check_display
+    from .font_warnings import load_fonts_quietly
 
+    if configured_level(Config()) == 0:
+        load_fonts_quietly()
     display = check_display()
     if report and (display.backend == "x11" or not display.usable):
         print(f"{APP_NAME}: GTK display: {display.detail}", file=sys.stderr, flush=True)
@@ -1374,6 +1418,8 @@ def main(arguments: list[str] | None = None) -> int:
         return _start()
     if parsed.command == "stop":
         return _stop()
+    if parsed.command == "change-monitor":
+        return _change_monitor()
     if parsed.command == "shortcut":
         return _shortcut(parsed.key)
     if parsed.command == "live-region":

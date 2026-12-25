@@ -449,7 +449,12 @@ distributions based on them, such as Kubuntu, Linux Mint 22 and Pop!_OS 24.04,
 on x86_64. The AppImage runs only on systems whose glibc is at least as new as
 the one on the system that built it.
 
-1. Install the build packages:
+1. Install the build packages. On Ubuntu and its flavours, some are in the
+   `universe` repository, which must be enabled:
+
+   ```bash
+   sudo apt-get update
+   ```
 
    ```bash
    sudo apt-get install --no-install-recommends python3 python3-pip python3-venv file libglib2.0-bin curl ca-certificates python3-cairo gsettings-desktop-schemas fontconfig-config tesseract-ocr adwaita-icon-theme libgtk-4-1 gstreamer1.0-plugins-base gstreamer1.0-pipewire pipewire-bin x11-xserver-utils python3-gi python3-gi-cairo

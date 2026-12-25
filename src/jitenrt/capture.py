@@ -278,13 +278,28 @@ def appsink_pipeline(source: str) -> str:
     )
 
 
+def pipewire_buffer_options(desktop: str | None = None) -> str:
+    """pipewiresrc settings for how many frame buffers the desktop shares."""
+
+    if desktop is None:
+        desktop = os.environ.get("XDG_CURRENT_DESKTOP", "")
+    if "GNOME" in desktop.upper().split(":"):
+        return ""
+    # KWin shares at most 4: the plugin's own minimum of 8 is refused, and holding
+    # any back makes KWin skip updates. See docs/internals.md, "Screen capture".
+    return "min-buffers=1 always-copy=true "
+
+
 class PipeWireStream:
     """A screen cast that decodes a frame only when frame() asks for one;
     the streaming thread just counts arrivals."""
 
     def __init__(self, info: ScreenCastInfo):
         self.info = info
-        self._build(f"pipewiresrc fd={info.pipewire_fd} path={info.node_id} do-timestamp=true")
+        self._build(
+            f"pipewiresrc fd={info.pipewire_fd} path={info.node_id} "
+            f"{pipewire_buffer_options()}do-timestamp=true"
+        )
 
     def _build(self, source: str) -> None:
         """Separate from __init__ so tests can feed the same sink a videotestsrc."""

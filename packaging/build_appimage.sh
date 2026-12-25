@@ -184,6 +184,18 @@ cp -a /usr/share/icons/Adwaita "$APPDIR/usr/share/icons/" 2>/dev/null || true
 cp -a /usr/share/icons/hicolor "$APPDIR/usr/share/icons/" 2>/dev/null || true
 cp -a /usr/share/mime/* "$APPDIR/usr/share/mime/" 2>/dev/null || true
 cp -a /etc/fonts "$APPDIR/etc/"
+# Links into /usr/share would read the user's own files, which may be too new
+# for the bundled fontconfig.
+for link in "$APPDIR"/etc/fonts/conf.d/*; do
+  target="$(readlink "$link" || true)"
+  [[ "$target" == /* ]] || continue
+  rm "$link"
+  if [[ -f "$APPDIR$target" ]]; then
+    cp "$APPDIR$target" "$link"
+  elif [[ -f "$target" ]]; then
+    cp "$target" "$link"
+  fi
+done
 cp -a /usr/bin/tesseract "$APPDIR/usr/bin/"
 
 # The shared-library closure of every bundled ELF; downloaded packages' copies win.

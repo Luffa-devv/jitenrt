@@ -80,6 +80,39 @@ def test_build_fails_when_the_host_cannot_supply_a_bundled_library():
     assert "awk '/=> not found/ {print $1}' || true" in script
 
 
+def test_the_bundled_font_settings_do_not_link_to_the_users(tmp_path):
+    """fontconfig's conf.d links into /usr/share; a newer system's files there
+    are ones the bundled library can't read."""
+
+    script = (ROOT / "packaging" / "build_appimage.sh").read_text(encoding="utf-8")
+    loop = re.search(r'^for link in "\$APPDIR".*?^done$', script, flags=re.DOTALL | re.MULTILINE).group(0)
+    shipped = tmp_path / "app" / "usr" / "share" / "shipped.conf"
+    conf = tmp_path / "app" / "etc" / "fonts" / "conf.d"
+    shipped.parent.mkdir(parents=True)
+    conf.mkdir(parents=True)
+    shipped.write_text("shipped")
+    host = tmp_path / "host.conf"
+    host.write_text("host")
+    (conf / "10-shipped.conf").symlink_to("/usr/share/shipped.conf")
+    (conf / "20-host.conf").symlink_to(host)
+    (conf / "30-gone.conf").symlink_to("/nowhere/gone.conf")
+    (conf / "40-inside.conf").symlink_to("10-shipped.conf")
+    (conf / "README").write_text("plain")
+
+    subprocess.run(
+        ["bash", "-euo", "pipefail", "-c", loop],
+        check=True,
+        env={"PATH": "/usr/bin:/bin", "APPDIR": str(tmp_path / "app")},
+    )
+
+    assert {path.name: path.read_text() for path in conf.iterdir()} == {
+        "10-shipped.conf": "shipped",
+        "20-host.conf": "host",
+        "40-inside.conf": "shipped",
+        "README": "plain",
+    }
+
+
 def test_build_image_installs_the_runtime_library_closure():
     """Runtime packages are installed on the build host, where ldd resolves them."""
 

@@ -17,6 +17,7 @@ from jitenrt.capture import (
     capture_backend_name,
     display_session,
     parse_xrandr_monitors,
+    pipewire_buffer_options,
     rgb_image,
 )
 from jitenrt.config import Config
@@ -189,6 +190,30 @@ def test_appsink_pipeline_keeps_only_the_newest_sample():
     assert description.startswith("fakesrc ! ")
     assert "max-buffers=1 drop=true" in description
     assert "format=RGB !" not in description
+
+
+@pytest.mark.parametrize("desktop", ["KDE", "sway", ""])
+def test_desktops_with_few_buffers_get_them_back_at_once(desktop):
+    """KWin shares 2 to 4 buffers; the plugin's own minimum is 8."""
+
+    assert pipewire_buffer_options(desktop) == "min-buffers=1 always-copy=true "
+
+
+@pytest.mark.parametrize("desktop", ["GNOME", "ubuntu:GNOME", "GNOME-Classic:GNOME"])
+def test_gnome_keeps_the_plugins_own_buffer_settings(desktop):
+    assert pipewire_buffer_options(desktop) == ""
+
+
+def test_the_plugin_accepts_the_buffer_settings():
+    _gstreamer_or_skip()
+    from gi.repository import Gst
+
+    if Gst.ElementFactory.find("pipewiresrc") is None:
+        pytest.skip("the PipeWire plugin is not installed")
+    element = Gst.parse_launch(f"pipewiresrc name=source {pipewire_buffer_options('KDE')}! fakesink")
+    source = element.get_by_name("source")
+    assert source.get_property("min-buffers") == 1
+    assert source.get_property("always-copy")
 
 
 def test_cursor_mode_prefers_what_was_asked_for():

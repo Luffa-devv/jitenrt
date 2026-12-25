@@ -113,6 +113,13 @@ def test_a_real_child_killed_by_a_signal_is_a_crash():
     assert gtk_crashes_on_wayland(_real_run, crashing) is True
 
 
+def test_the_probe_turns_off_crash_reports_before_gtk_loads():
+    setup, _gtk = display_check.PROBE.split("import gi\n", 1)
+    get_dumpable = "print(ctypes.CDLL(None).prctl(3, 0, 0, 0, 0))"
+    result = subprocess.run([sys.executable, "-c", setup + get_dumpable], capture_output=True, text=True)
+    assert result.stdout.strip() == "0", result.stderr
+
+
 # Importing Gtk connects to the display, so the fallback must already be set then.
 FIRST_GTK_IMPORT = """\
 import os, sys

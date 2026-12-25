@@ -157,6 +157,22 @@ have no core mask bit, so one held before the trigger goes unnoticed.
   `release_grace_ms` later, because the synthetic release can arrive before
   GTK reports the overlay active.
 
+### Screen capture
+
+On Wayland the portal hands over a PipeWire stream, read by GStreamer's
+`pipewiresrc`. Both sides must agree on a number of frame buffers. KWin offers
+2 to 4, while the bundled `pipewiresrc` (1.4) asks for at least 8. PipeWire
+1.4 servers let that pass, but 1.6 refuses it: `error alloc buffers: Invalid
+argument`, and the stream never starts.
+
+Lowering the minimum is not enough. With KWin's default of 3 buffers, those the
+pipeline still holds leave few free, and KWin skips an update, without
+repeating it, when none is. On a screen that then stays still, a peek would
+read the picture before the last change. So `pipewire_buffer_options` also sets
+`always-copy`, which returns each buffer at once. The copy costs about 10% of
+one CPU core while a 1440p screen changes at 60 fps, so GNOME, which offers
+enough buffers, keeps the plugin's own settings.
+
 ## OCR
 
 Three backends read the screen; `ocr.backend` chooses one.
@@ -556,7 +572,8 @@ not connect. So before anything imports Gtk in a Wayland session,
 `display_check.check_display` runs `PROBE` in a child process with
 `GDK_BACKEND=wayland`: it imports Gtk, syncs, and drains the main loop. If the
 child dies of a signal, this process sets `GDK_BACKEND=x11` and its windows use
-XWayland; screen capture still goes through the portal.
+XWayland; screen capture still goes through the portal. The child marks itself
+non-dumpable first, so its crash leaves no core dump and no crash notice.
 
 `cli.main` runs the check first for the service and for `GTK_COMMANDS`
 (`start`, `stop` and `live-region` import Gtk through `application.py`);

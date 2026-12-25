@@ -13,7 +13,10 @@ from . import APP_NAME
 from .capture import display_session
 
 # Opens GTK's Wayland connection and handles the compositor's first events.
+# prctl(PR_SET_DUMPABLE, 0): a crash here is an answer, not one for the desktop to report.
 PROBE = """\
+import ctypes
+ctypes.CDLL(None).prctl(4, 0, 0, 0, 0)
 import gi
 gi.require_version("Gdk", "4.0")
 gi.require_version("Gtk", "4.0")

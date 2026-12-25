@@ -11,6 +11,33 @@ configuration.
 It comes as one self-contained AppImage and installs nothing into your
 desktop.
 
+## Contents
+
+- [Requirements](#requirements)
+- [Getting started](#getting-started)
+- [The trigger key](#the-trigger-key)
+- [Games under gamescope](#games-under-gamescope)
+- [Reading only part of the screen](#reading-only-part-of-the-screen)
+- [Dictionaries](#dictionaries)
+- [How to use](#how-to-use)
+- [The popup](#the-popup)
+  - [Locking the popup](#locking-the-popup)
+  - [Hover backdrop](#hover-backdrop)
+  - [Possible misreadings](#possible-misreadings)
+- [Anki cards](#anki-cards)
+- [Choosing the OCR](#choosing-the-ocr)
+- [Reading Chinese](#reading-chinese)
+- [When something goes wrong](#when-something-goes-wrong)
+  - [Choosing the monitor again](#choosing-the-monitor-again)
+- [Files and uninstalling](#files-and-uninstalling)
+- [Known limitations](#known-limitations)
+- [Building](#building)
+  - [Building in a container](#building-in-a-container)
+  - [Building on Debian-based systems](#building-on-debian-based-systems)
+  - [About the build](#about-the-build)
+- [Development](#development)
+- [Licensing](#licensing)
+
 ## Requirements
 
 - x86_64 Linux with a desktop environment

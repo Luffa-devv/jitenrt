@@ -2,7 +2,8 @@
 #
 # Builds the AppImage from the host it runs on, which becomes its baseline.
 # Usually run in packaging/Containerfile's image through ../buildAppImage.sh
-# (podman) or ../buildAppImageDocker.sh; see docs/internals.md, "Packaging".
+# (podman) or ../buildAppImageDocker.sh, or on Debian through
+# ../buildAppImageDebian.sh; see docs/internals.md, "Packaging".
 # JITENRT_MANGAOCR_MODEL must name a model prepared by tools/prepare_mangaocr.py.
 set -euo pipefail
 
@@ -212,10 +213,11 @@ copy_library_closure
 
 # Anything ldd can't resolve here would fall back to the user's own at runtime.
 # The pip tree is skipped: wheels reach their vendored .libs through RUNPATH.
+# ldd fails on a static object, which must not end the build.
 unresolved_libraries() {
   while IFS= read -r binary; do
     LD_LIBRARY_PATH="$APPDIR/usr/lib/x86_64-linux-gnu:$APPDIR/lib/x86_64-linux-gnu" \
-      ldd "$binary" 2>/dev/null | awk '/=> not found/ {print $1}'
+      ldd "$binary" 2>/dev/null | awk '/=> not found/ {print $1}' || true
   done < <(
     find "$APPDIR/usr/bin" "$APPDIR/usr/lib" -type f \
       -not -path "$PYTHON_TARGET/*" -print0 |
@@ -311,6 +313,7 @@ rm -rf \
   "$APPDIR/usr/share/lintian" \
   "$APPDIR/usr/share/locale" \
   "$APPDIR/usr/lib/$PYTHON_TAG/test" \
+  "$APPDIR/usr/lib/$PYTHON_TAG"/config-* \
   "$PYTHON_TARGET"/pip* \
   "$PYTHON_TARGET"/setuptools* \
   "$PYTHON_TARGET"/wheel* || true

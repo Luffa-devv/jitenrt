@@ -480,6 +480,17 @@ podman run --rm -it --security-opt label=disable -v "$PWD":/src \
 Containerfile is plain Dockerfile syntax. Rootful Docker leaves `build/` owned
 by root, where rootless podman leaves it owned by you.
 
+`buildAppImageDebian.sh` runs the same build on the host, without a container,
+on Debian 13, Ubuntu 24.04 or newer, or a distribution based on them. Older
+releases lack some of the packages the build downloads; Python 3.12, which only
+the supported ones reach, stands in for that check. The script checks that the
+Containerfile's packages are installed, and works in a fresh folder under
+`/var/tmp`: `/tmp` may be kept in memory, as Debian 13 does, and package lists
+left from an earlier build would name versions the mirrors have dropped. The
+host's icon themes, fontconfig and schemas are bundled as they are, so a
+container still gives the cleaner AppImage. Python 3.14 has its own pins in the
+two requirements files, for packages whose older releases have no wheel for it.
+
 - `JITENRT_MANGAOCR_MODEL` must name a model prepared by
   `tools/prepare_mangaocr.py`; there is no default, so a build never picks up
   whatever a data folder holds. Without it the build stops, since the AppImage
@@ -626,6 +637,9 @@ no height cap, so indentation can be checked against Pango's real metrics.
 Exports `kha-white/manga-ocr-base` to ONNX, int8-quantises its encoder and
 decoder, and stages the tokenizer and preprocessor files. It runs once on the
 build machine; the AppImage carries only the result.
+`tools/requirements-mangaocr.txt` pins what it needs: `optimum-onnx` caps the
+`transformers` version, so with nothing pinned pip pairs the newest
+`transformers` with an `optimum` from before the split.
 
 ## Sentence assembly
 

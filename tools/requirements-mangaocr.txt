@@ -1,0 +1,13 @@
+# For tools/prepare_mangaocr.py. Unpinned, pip settles on an optimum too old for it.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.8.0; python_version < "3.14"
+torch==2.9.1; python_version >= "3.14"
+transformers==4.56.2
+optimum==2.1.0
+optimum-onnx[onnxruntime]==0.1.0
+onnx==1.22.0
+onnxruntime==1.28.0
+numpy==2.2.6; python_version < "3.14"
+numpy==2.3.5; python_version >= "3.14"
+protobuf==7.35.1
+Pillow==12.2.0

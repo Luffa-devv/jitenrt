@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Export kha-white/manga-ocr-base to int8 ONNX for a JitenRT build to bundle.
-Needs network access, torch, transformers and optimum[onnxruntime]:
+Needs network access and the packages in tools/requirements-mangaocr.txt:
 
     python3 tools/prepare_mangaocr.py ~/models/manga-ocr-onnx-int8
     JITENRT_MANGAOCR_MODEL=~/models/manga-ocr-onnx-int8 ./buildAppImage.sh
@@ -33,8 +33,8 @@ def prepare_model(target: Path, repository: str = REPOSITORY, quantize: bool = T
         from optimum.onnxruntime import ORTModelForVision2Seq
     except Exception as exc:
         raise SystemExit(
-            "Preparing the MangaOCR model needs 'optimum[onnxruntime]' and "
-            f"'transformers': {exc}"
+            "Preparing the MangaOCR model needs the packages in "
+            f"tools/requirements-mangaocr.txt: {exc}"
         ) from exc
 
     target.mkdir(parents=True, exist_ok=True)

@@ -76,6 +76,8 @@ def test_build_fails_when_the_host_cannot_supply_a_bundled_library():
     # Wheel-vendored libraries resolve through their own RUNPATH and would
     # otherwise be reported as false positives.
     assert '-not -path "$PYTHON_TARGET/*"' in script
+    # ldd fails on a static object; under pipefail that once ended the build silently.
+    assert "awk '/=> not found/ {print $1}' || true" in script
 
 
 def test_build_image_installs_the_runtime_library_closure():
@@ -90,6 +92,24 @@ def test_build_image_installs_the_runtime_library_closure():
     ):
         assert package in containerfile, f"{package} must be installed on the build host"
     assert "hb_free" in containerfile, "the reason must stay recorded next to the fix"
+
+
+def test_the_debian_build_uses_the_containers_packages():
+    """buildAppImageDebian.sh and the README install what the Containerfile does."""
+
+    containerfile = (ROOT / "packaging" / "Containerfile").read_text(encoding="utf-8")
+    script = (ROOT / "buildAppImageDebian.sh").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+    blocks = re.findall(r"--no-install-recommends \\\n(.*?)&&", containerfile, flags=re.DOTALL)
+    container = {name for block in blocks for name in block.replace("\\", " ").split()}
+    checked = set(re.search(r"^PACKAGES=\((.*?)\)", script, flags=re.DOTALL | re.MULTILINE).group(1).split())
+    command = re.search(r"sudo apt-get install --no-install-recommends (.*)", readme).group(1)
+
+    assert "libgtk-4-1" in container
+    assert checked == container
+    # The virtual environment is only for preparing the MangaOCR model.
+    assert set(command.split()) == container | {"python3-venv"}
 
 
 def test_license_files_are_the_actual_texts_not_a_summary():
@@ -134,7 +154,12 @@ def test_appimage_conveys_the_licences_after_pruning_docs():
 def test_the_build_never_reads_a_data_folder_for_its_model():
     """The bundled model comes only from JITENRT_MANGAOCR_MODEL."""
 
-    for script in ("packaging/build_appimage.sh", "buildAppImage.sh", "buildAppImageDocker.sh"):
+    for script in (
+        "packaging/build_appimage.sh",
+        "buildAppImage.sh",
+        "buildAppImageDocker.sh",
+        "buildAppImageDebian.sh",
+    ):
         text = (ROOT / script).read_text(encoding="utf-8")
         assert ".local/share" not in text, script
         assert "JITENRT_MANGAOCR_MODEL" in text, script

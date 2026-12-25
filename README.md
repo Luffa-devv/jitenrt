@@ -399,40 +399,96 @@ after asking, and offers to delete the AppImage itself.
 
 ## Building
 
-Requirements:
+The AppImage is built either in a container, on any distribution, or directly
+on a Debian-based system. Both ways need network access and the models of both
+Japanese engines. Run every command from the root of the repository.
 
-- podman, or Docker for `buildAppImageDocker.sh`
-- Network access during the build
-- Python with `torch`, `transformers` and `optimum[onnxruntime]`, once, to
-  prepare the MangaOCR model
-- The two MeikiOCR models, in one directory:
-  - `meiki.text.detect.v0.1.960x544.onnx` from huggingface.co/rtr46/meiki.text.detect.v0
-  - `meiki.text.rec.v0.960x32.onnx` from huggingface.co/rtr46/meiki.txt.recognition.v0
+The result is `build/JitenRT-<version>-x86_64.AppImage`.
 
-Everything else is installed inside the Debian 13 build container: the system
-packages in `packaging/Containerfile` and the Python packages pinned in
-`packaging/requirements-appimage.txt`.
+### Building in a container
 
-The AppImage bundles both Japanese engines' models. Prepare the MangaOCR model
-once:
+Requires podman or Docker. For Docker, replace `podman` with `docker` in
+step 2.
 
-```bash
-python3 tools/prepare_mangaocr.py ~/models/manga-ocr-onnx-int8
-```
+1. Download the two MeikiOCR models:
 
-Then build in a container, so the build host is always the same Debian 13
-image (`packaging/Containerfile`), with whichever engine is installed:
+   ```bash
+   curl -fL --create-dirs -o ~/models/meiki/meiki.text.detect.v0.1.960x544.onnx https://huggingface.co/rtr46/meiki.text.detect.v0/resolve/main/meiki.text.detect.v0.1.960x544.onnx
+   ```
 
-```bash
-JITENRT_MANGAOCR_MODEL=~/models/manga-ocr-onnx-int8 JITENRT_MEIKI_MODELS=~/models/meiki ./buildAppImage.sh
-```
+   ```bash
+   curl -fL --create-dirs -o ~/models/meiki/meiki.text.rec.v0.960x32.onnx https://huggingface.co/rtr46/meiki.txt.recognition.v0/resolve/main/meiki.text.rec.v0.960x32.onnx
+   ```
 
-```bash
-JITENRT_MANGAOCR_MODEL=~/models/manga-ocr-onnx-int8 JITENRT_MEIKI_MODELS=~/models/meiki ./buildAppImageDocker.sh
-```
+2. Prepare the MangaOCR model. This downloads it and converts it to the format
+   JitenRT uses, and is needed only once:
 
-The result is `build/JitenRT-<version>-x86_64.AppImage`. Rootful Docker leaves
-it owned by root; the Docker wrapper prints the `chown` to fix that.
+   ```bash
+   podman run --rm --security-opt label=disable -v "$PWD":/src:ro -v ~/models:/models -w /src docker.io/library/python:3.13-slim sh -c "pip install -r tools/requirements-mangaocr.txt && python tools/prepare_mangaocr.py /models/manga-ocr-onnx-int8"
+   ```
+
+3. Build with podman:
+
+   ```bash
+   JITENRT_MANGAOCR_MODEL=~/models/manga-ocr-onnx-int8 JITENRT_MEIKI_MODELS=~/models/meiki ./buildAppImage.sh
+   ```
+
+   or with Docker:
+
+   ```bash
+   JITENRT_MANGAOCR_MODEL=~/models/manga-ocr-onnx-int8 JITENRT_MEIKI_MODELS=~/models/meiki ./buildAppImageDocker.sh
+   ```
+
+   Rootful Docker leaves the AppImage owned by root; the script prints the
+   `chown` to fix that.
+
+### Building on Debian-based systems
+
+No container is needed on Debian 13, Ubuntu 24.04 or newer, or on
+distributions based on them, such as Kubuntu, Linux Mint 22 and Pop!_OS 24.04,
+on x86_64. The AppImage runs only on systems whose glibc is at least as new as
+the one on the system that built it.
+
+1. Install the build packages:
+
+   ```bash
+   sudo apt-get install --no-install-recommends python3 python3-pip python3-venv file libglib2.0-bin curl ca-certificates python3-cairo gsettings-desktop-schemas fontconfig-config tesseract-ocr adwaita-icon-theme libgtk-4-1 gstreamer1.0-plugins-base gstreamer1.0-pipewire pipewire-bin x11-xserver-utils python3-gi python3-gi-cairo
+   ```
+
+2. Download the two MeikiOCR models:
+
+   ```bash
+   curl -fL --create-dirs -o ~/models/meiki/meiki.text.detect.v0.1.960x544.onnx https://huggingface.co/rtr46/meiki.text.detect.v0/resolve/main/meiki.text.detect.v0.1.960x544.onnx
+   ```
+
+   ```bash
+   curl -fL --create-dirs -o ~/models/meiki/meiki.text.rec.v0.960x32.onnx https://huggingface.co/rtr46/meiki.txt.recognition.v0/resolve/main/meiki.text.rec.v0.960x32.onnx
+   ```
+
+3. Prepare the MangaOCR model. This downloads it and converts it to the format
+   JitenRT uses, and is needed only once:
+
+   ```bash
+   python3 -m venv ~/models/venv
+   ```
+
+   ```bash
+   ~/models/venv/bin/pip install -r tools/requirements-mangaocr.txt
+   ```
+
+   ```bash
+   ~/models/venv/bin/python tools/prepare_mangaocr.py ~/models/manga-ocr-onnx-int8
+   ```
+
+   `~/models/venv` can be deleted afterwards.
+
+4. Build:
+
+   ```bash
+   JITENRT_MANGAOCR_MODEL=~/models/manga-ocr-onnx-int8 JITENRT_MEIKI_MODELS=~/models/meiki ./buildAppImageDebian.sh
+   ```
+
+### About the build
 
 A missing model stops the build. `JITENRT_ALLOW_NO_MEIKI=1` builds without
 MeikiOCR, and `JITENRT_ALLOW_NO_MANGAOCR=1` without MangaOCR, deliberately.
